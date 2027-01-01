@@ -1,0 +1,15 @@
+# Build and environment caches
+lean/.lake/
+__pycache__/
+*.pyc
+.DS_Store
+# LaTeX intermediates (builds belong strictly in /tmp/latex-build)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
