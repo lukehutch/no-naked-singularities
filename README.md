@@ -4,15 +4,15 @@
 
 | Dimension | Scope |
 | :--- | :--- |
-| **Manuscript** | APS PRD (`revtex4-2`), **24 pp.**, **29** numbered equations, **4** tables ([PDF](no_naked_singularities.pdf) · [LaTeX](no_naked_singularities.tex)) |
-| **Lean 4 Formalization** | **[`lean/`](lean/)** (Lean 4.36.0 + Mathlib v4.36.0, **1,802** lines across 4 modules, **62** public theorems/lemmas + **3** private helpers = **65** proofs — **0 `sorry`**, **0 custom axioms**, `-Dlinter.unusedVariables=true`) |
-| **Python Verification** | **[`verification/no_naked_singularities_check.py`](verification/no_naked_singularities_check.py)** — **`197 / 197`** zero-import stdlib checks across all 29 numbered equations and tables with non-tautological negative-control mutants; strict backward DAG audit (`dag_check.py --strict`, 66 labels, 200 refs, exit 0) |
-| **Bibliography** | [`references-no-naked-singularities.bib`](references-no-naked-singularities.bib) (**50** entries, 0 dangling, 0 orphaned — all 50 individually audited in [`verification/bib.md`](verification/bib.md)) |
+| **Manuscript** | APS PRD (`revtex4-2`), **25 pp.**, **29** numbered equations, **4** tables ([PDF](no_naked_singularities.pdf) · [LaTeX](no_naked_singularities.tex)) |
+| **Lean 4 Formalization** | **[`lean/`](lean/)** (Lean 4.36.0 + Mathlib v4.36.0, **1,969** lines across 4 modules, **65** public theorems/lemmas + **3** private helpers = **68** proofs — **0 `sorry`**, **0 custom axioms**, `-Dlinter.unusedVariables=true`) |
+| **Python Verification** | **[`verification/no_naked_singularities_check.py`](verification/no_naked_singularities_check.py)** — **`203 / 203`** zero-import stdlib checks across all 29 numbered equations and tables with non-tautological negative-control mutants; strict backward DAG audit (`dag_check.py --strict`, 66 labels, 201 refs, exit 0) |
+| **Bibliography** | [`references-no-naked-singularities.bib`](references-no-naked-singularities.bib) (**53** entries, 0 dangling, 0 orphaned — all 53 individually audited in [`verification/bib.md`](verification/bib.md)) |
 
 <table>
   <thead>
     <tr>
-      <th align="center">Full Manuscript (24 pp.)</th>
+      <th align="center">Full Manuscript (25 pp.)</th>
     </tr>
   </thead>
   <tbody>
@@ -45,10 +45,10 @@ This paper preserves a strict boundary between classical PDE validity and physic
   - At the **Hubble radius** ($R_H \approx 8.50 \times 10^{60}\,\ell_P$), $l = 1$ gives $N_{\mathrm{occ}} \approx 0.0443\,\kappa_{\mathrm{GW}}$ ($O(1)$-sensitive), while by **Year $l \ge 2$** ($h_2 \le 2^{-200}$) occupation plunges by **122 decades** to $1.71 \times 10^{-122}\,\kappa_{\mathrm{GW}} < 1$ (proved for all $\kappa_{\mathrm{GW}} \le 10^{100}$).
   - By **Year $l \ge 3$**, even a Hubble-scale collapse requires **sub-Planckian physical wavelengths** ($h_l R_H \approx 4.17 \times 10^{-30}\,\ell_P < \ell_P$, independent of $\kappa_{\mathrm{GW}}$ and gate localization $\gamma$).
   - By **Year $l \ge 5$**, even spending the entire Hubble black-hole energy $E_{\mathrm{BH}}(R_H)$ supplies **strictly fewer than one graviton globally** ($N_{\mathrm{tot}}(R_H, h_5) \approx 1.76 \times 10^{-30} < 1$, completely independent of $\gamma$ and $\kappa_{\mathrm{GW}}$).
-- **Pure-scale and Margolus–Levitin bounds rule out Paper I's embedded Turing machine by 4 to 307 orders of magnitude (Theorem 3):** Non-collapsed regions obey the strict Margolus–Levitin ceiling $N_{\mathrm{steps}}(R,T) < 1 + R c T/(\pi\ell_P^2)$ ($\approx 2.30 \times 10^{121}$ across the observable Hubble spacetime). Even bounding Paper I's large-integer active calendar ($l \ge l_0 \ge 1$) conservatively by $l = 1$:
+- **Pure-scale and Margolus–Levitin bounds rule out Paper I's embedded Turing machine by 4 to 307 orders of magnitude (Theorem 3):** Non-collapsed regions of circumscribing radius $R_{\max}$ obey $N_{\mathrm{steps}}(R,T) < 1 + C_{\mathrm{geom}} R c T/(\pi\ell_P^2)$ for any non-spherical hoop-conjecture geometric factor $C_{\mathrm{geom}} \ge 1$ ($C_{\mathrm{geom}} = 1$ in exact spherical symmetry via Misner–Sharp, distinguishing $R_{\max}$ from areal radius $R_A$—which fails on eccentric prolate shells by $\propto \sqrt{a/b}$ and extremal Kerr by $\sqrt{2}$—and minor axis $b$ via Schoen–Yau; $\approx 2.30 \times 10^{121}$ across the observable Hubble spacetime at $C_{\mathrm{geom}} = 1$). Even bounding Paper I's large-integer active calendar ($l \ge l_0 \ge 1$) conservatively by $l = 1$:
   - **Active-year cycles** ($P e^{h_l^{-0.04}} \ge e^{16} \approx 8.89 \times 10^6$) exceed the entire Hubble-to-Planck dynamic range $\ln(R_H/\ell_P) \approx 140.29$ by a factor $> 6.33 \times 10^4$.
-  - **Single-plate scale shrinkage** ($\Delta\tau_{\mathrm{plate}} \ge 6 P M_l \ge 6 \cdot 2^{1024} \approx 1.08 \times 10^{309}$ $e$-folds) exceeds $\ln(R_H/\ell_P)$ by **307 orders of magnitude** without invoking Margolus–Levitin at all.
-  - **Single-plate counter ticks** ($M_l = 2^{h_l^{-1/10}} \ge 2^{1024} \approx 1.80 \times 10^{308}$—each flipping site 0 of Paper I Sec. Vh2.3's carry-ripple binary counter) exceed the Hubble Margolus–Levitin step budget by **186 orders of magnitude**, independent of echo period $P$.
+  - **Single-plate scale shrinkage** ($\Delta\tau_{\mathrm{plate}} \ge 6 P M_l \ge 6 \cdot 2^{1024} \approx 1.08 \times 10^{309}$ $e$-folds) exceeds $\ln(R_H/\ell_P)$ by **307 orders of magnitude** without invoking Margolus–Levitin or $C_{\mathrm{geom}}$ at all.
+  - **Single-plate counter ticks** ($M_l = 2^{h_l^{-1/10}} \ge 2^{1024} \approx 1.80 \times 10^{308}$—each flipping site 0 of Paper I Sec. Vh2.3's carry-ripple binary counter) exceed the Hubble Margolus–Levitin step budget by **186 orders of magnitude** at $C_{\mathrm{geom}} = 1$ (and remain excluded for every $C_{\mathrm{geom}} \le 10^{100}$ by $> 86$ orders of magnitude), independent of echo period $P$.
   - Blackbody Schwarzschild evaporation integrates to a finite lifetime operation budget of $480(R_s/\ell_P)^4$, gravitational redshift throttles both Israel thin-shell ($\le \tfrac{1}{2}\tilde{\nu}_{\max}$) and surface test-clock ($\le \tfrac{2}{3\sqrt{3}}\tilde{\nu}_{\max}$) coordinate rates continuously to $0$ as $u \to 1^-$, and Wigner–Salecker measurement bounds enforce $\delta R > (4\ell_P^2 R)^{1/3}$.
 - **Canonical minimal kugelblitz horizon floor (Theorem 4):** Compton localization $R_s(M) \ge \bar{\lambda}_C(M)$ enforces the Lorentz-invariant lower bounds $M \ge m_P/\sqrt{2}$, $R_s \ge \sqrt{2}\,\ell_P$, $A_{\mathrm{hor}} \ge 8\pi\ell_P^2$, $A_{\mathrm{hor}}/\ell_P^2 \ge 8\pi$, and semiclassical Bekenstein–Hawking entropy $S_{\mathrm{BH}}/k_B \ge 2\pi$, excluding sub-Planckian horizons and pointlike singular tips.
 
@@ -87,10 +87,10 @@ To guarantee zero circularity, Section V separates two results explicitly (both 
 ## Verification & Reproduction
 
 ```bash
-# 1. Lean 4 formal verification (62 public theorems/lemmas + 3 private helpers, 0 sorry, 0 custom axioms)
+# 1. Lean 4 formal verification (65 public theorems/lemmas + 3 private helpers, 0 sorry, 0 custom axioms)
 cd lean && lake build
 
-# 2. Standalone zero-import Python verification (197/197 checks with negative-control mutants)
+# 2. Standalone zero-import Python verification (203/203 checks with negative-control mutants)
 python3 -IBS verification/no_naked_singularities_check.py
 
 # 3. Isolated 4-pass LaTeX + BibTeX build (strictly outside the repository tree)

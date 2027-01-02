@@ -391,11 +391,11 @@ boolcheck("exact integer 10^150 < 2^500", 10**150 < 2**500)
 mutant("exponent 398 fails 10^120 < 2^398", not (10**120 < 2**398))
 
 # eq:ml_zeno_ceiling (no_naked_singularities.tex L360)
-# States: N_steps(R,T) <= 1 + 2 Ebar T / (pi hbar) < 1 + c^2 R T / (pi Phi_vac) = 1 + R c T / (pi l_P^2)
+# States: N_steps(R,T) <= 1 + 2 Ebar T / (pi hbar) < 1 + C_geom c^2 R T / (pi Phi_vac) = 1 + C_geom R c T / (pi l_P^2)
 # Derived from: eq:scale_identities, eq:ebh_compactness, ax:A1, ax:A2
-# Test: verify algebraic equality and strict inequality for u = 0.9, plus Hubble/solar benchmarks
-# Mutant: u = 1.1 (super-collapsed) violates non-collapsed ceiling
-eq("eq:ml_zeno_ceiling", 360, "Non-collapsed Margolus-Levitin step ceiling")
+# Test: verify algebraic equality, strict inequality for u = 0.9, prolate-shell R_s/R_A counterexample, extremal Kerr sqrt(2), and C_geom sweep
+# Mutant: u = 1.1 (super-collapsed) violates C_geom=1 ceiling, and areal radius R_A fails on eccentric prolate shell
+eq("eq:ml_zeno_ceiling", 360, "Non-collapsed Margolus-Levitin step ceiling with non-spherical C_geom")
 T_hub = R_HUBBLE / C_LIGHT
 ml_phi = 1.0 + C_LIGHT**2 * R_HUBBLE * T_hub / (math.pi * PHI_VAC)
 ml_lp = 1.0 + R_HUBBLE * C_LIGHT * T_hub / (math.pi * L_P**2)
@@ -405,6 +405,23 @@ ml_sun = 1.0 + R_S_SUN**2 / (math.pi * L_P**2)
 check("Solar ML budget printed", ml_sun, 1.063e76, rel_tol=1e-3)
 E_90 = 0.9 * (C_LIGHT**4 * R_S_SUN / (2.0 * G_NEWT))
 boolcheck("u=0.9 strictly below ceiling", 1.0 + 2.0 * E_90 * (R_S_SUN / C_LIGHT) / (math.pi * HBAR) < ml_sun)
+# Eccentric prolate ellipsoidal shell (a/b = 10^6, M = c^2 a / (4 G)): exact area formula vs asymptotic pi^2 a b
+a_sh, b_sh = 1.0e6, 1.0
+e_sh = math.sqrt(1.0 - (b_sh / a_sh)**2)
+A_prolate_exact = 2.0 * math.pi * b_sh**2 + 2.0 * math.pi * a_sh * b_sh * math.asin(e_sh) / e_sh
+R_A_prolate = math.sqrt(A_prolate_exact / (4.0 * math.pi))
+R_s_prolate = a_sh / 2.0
+check("prolate shell R_s / R_A == sqrt(a/b)/sqrt(pi)", R_s_prolate / R_A_prolate, math.sqrt(a_sh / b_sh) / math.sqrt(math.pi), rel_tol=1e-5)
+boolcheck("prolate shell untrapped hoop (2 pi R_s < 4 a)", 2.0 * math.pi * R_s_prolate < 4.0 * a_sh)
+mutant("prolate shell violates constant-1 areal-radius bound (R_s/R_A > 500)", R_s_prolate / R_A_prolate > 500.0)
+# Extremal Kerr horizon: A = 8 pi (GM/c^2)^2 => R_s / R_A = sqrt(2)
+gm_k = GM_SUN / C_LIGHT**2
+R_A_kerr = math.sqrt(8.0 * math.pi * gm_k**2 / (4.0 * math.pi))
+check("extremal Kerr R_s / R_A == sqrt(2)", R_S_SUN / R_A_kerr, math.sqrt(2.0), rel_tol=1e-14)
+# C_geom robustness sweep across {1, 2, 10, 10^20, 10^100}
+boolcheck("M_1 > 1 + C_geom * Hubble_ML for C_geom up to 10^100",
+          all(Decimal(2)**1024 > Decimal(1) + Decimal(c_g) * Decimal(str(ml_lp))
+              for c_g in ["1", "2", "10", "1e20", "1e100"]))
 mutant("u=1.1 violates non-collapsed ceiling",
        1.0 + 2.0 * (1.1 * (C_LIGHT**4 * R_S_SUN / (2.0 * G_NEWT))) * (R_S_SUN / C_LIGHT) / (math.pi * HBAR) > ml_sun)
 
@@ -436,6 +453,7 @@ plate_dec = Decimal(6) * M1_dec
 check("2^1024 printed", float(M1_dec / Decimal(10)**308), 1.7977, rel_tol=1e-3)
 check("6 * 2^1024 printed", float(plate_dec / Decimal(10)**309), 1.0786, rel_tol=1e-3)
 boolcheck("exact integer 3 + 10^122 < 3 * 2^1024", 3 + 10**122 < 3 * (2**1024))
+boolcheck("exact integer 3 + 10^222 < 3 * 2^1024 (C_geom <= 10^100)", 3 + 10**222 < 3 * (2**1024))
 boolcheck("ratio M_1 / Hubble_ML > 10^186", float(M1_dec / Decimal(str(ml_lp))) > 1e186)
 mutant("b_Y = 25 gives exp(h_1^-0.04) < ln(R_H/l_P)", math.exp(2.0**(0.04 * 25)) < math.log(R_HUBBLE / L_P))
 

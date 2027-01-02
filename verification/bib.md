@@ -1,6 +1,6 @@
 # Citation Verification Record (`no_naked_singularities.tex`)
 
-All 50 cited works in `references-no-naked-singularities.bib` are documented individually below with verified bibliographic metadata, exact access channel and verification status, primary-source evidence (verbatim quotes $\le 40$ words with locators where full text was read), and per-context claim verdicts for `no_naked_singularities.tex`. All temporary full-text copies used for verification were stored strictly outside the repository under `/tmp/family390_ref/` and removed upon completion of verification.
+All 53 cited works in `references-no-naked-singularities.bib` are documented individually below with verified bibliographic metadata, exact access channel and verification status, primary-source evidence (verbatim quotes $\le 40$ words with locators where full text was read), and per-context claim verdicts for `no_naked_singularities.tex`. All temporary full-text copies used for verification were stored strictly outside the repository under `/tmp/family390_ref/` and removed upon completion of verification.
 
 ---
 
@@ -414,3 +414,24 @@ All 50 cited works in `references-no-naked-singularities.bib` are documented ind
 
 ## Retired entries
 - None.
+
+## [MisnerSharp1964Relativistic]
+- **Metadata and index**: Charles W. Misner and David H. Sharp, "Relativistic equations for adiabatic, spherically symmetric gravitational collapse," *Physical Review* **136**(2B), B571--B576 (1964), DOI `10.1103/PhysRev.136.B571`. Composite BibTeX merged across Crossref and INSPIRE-HEP via `allpapers-bibtex`.
+- **Access and status**: Publisher/INSPIRE-HEP bibliographic metadata verified (**METADATA-VERIFIED**; no free full text located via `allpapers-locate`).
+- **Contexts**:
+  - `[no_naked_singularities.tex: ax:A1]` Claim: In exact spherical symmetry, the Misner--Sharp quasi-local mass $M_\text{MS}(R)$ defines the exact non-trapping threshold $2 G M_\text{MS}/(c^2 R) < 1$ ($E_\text{MS} < c^4 R/(2G)$).
+    - Verdict: **SUPPORTED** (canonical spherical collapse definition, corroborated by `Wald1984General`).
+
+## [Thorne1972Nonspherical]
+- **Metadata and index**: Kip S. Thorne, "Nonspherical Gravitational Collapse---A Short Review," in *Magic Without Magic: John Archibald Wheeler*, ed. John R. Klauder (W. H. Freeman, San Francisco, 1972), pp. 231--258.
+- **Access and status**: Canonical book-chapter metadata verified across APS/arXiv/NIH citation records (**CANONICAL-METADATA**; 1972 monograph chapter not freely hosted online).
+- **Contexts**:
+  - `[no_naked_singularities.tex: ax:A1]` Claim: Thorne's Hoop Conjecture motivating the circumscribing-radius non-collapse bound $E_\text{ADM} < C_\text{geom}\,c^4 R_{\max}/(2G)$ up to an $O(1)$ geometric factor $C_\text{geom} \ge 1$ outside spherical symmetry.
+    - Verdict: **SUPPORTED** (explicitly stated as a conjecture motivating $C_\text{geom} \ge 1$, never invoked as a sharp constant-$1$ theorem).
+
+## [SchoenYau1983Existence]
+- **Metadata and index**: Richard Schoen and Shing-Tung Yau, "The existence of a black hole due to condensation of matter," *Communications in Mathematical Physics* **90**(4), 575--579 (1983), DOI `10.1007/BF01216187`. Composite BibTeX merged across Crossref and INSPIRE-HEP via `allpapers-bibtex` (given name `S. -T.` manually proofread to `Shing-Tung`).
+- **Access and status**: Publisher/INSPIRE-HEP bibliographic metadata verified (**METADATA-VERIFIED**; no free full text located via `allpapers-locate`).
+- **Contexts**:
+  - `[no_naked_singularities.tex: ax:A1]` Claim: Spindle counterexample ruling out minor-axis-only bounds, and the rigorous H-radius trapped-surface existence theorem for non-spherical matter condensation.
+    - Verdict: **SUPPORTED**.

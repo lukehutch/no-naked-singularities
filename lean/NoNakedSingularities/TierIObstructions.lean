@@ -559,6 +559,93 @@ theorem ml_step_ceiling (P : PhysConsts) {E R T : ℝ}
   rw [← heq]
   linarith [hlt]
 
+/-- Non-spherical geometric-factor generalization of `ml_step_ceiling` (Axiom A1, Theorem 3):
+for any hoop/geometry factor `C_geom > 0` and circumscribing radius `R > 0`,
+`E < C_geom * E_BH(R)` implies `1 + 2ET/(πħ) < 1 + C_geom * R c T / (π ℓ_P²)`. -/
+theorem ml_step_ceiling_geom (P : PhysConsts) {E R T C_geom : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hnc : E < C_geom * P.E_BH R) :
+    1 + 2 * E * T / (Real.pi * P.hbar) < 1 + C_geom * (R * P.c * T / (Real.pi * P.lP ^ 2)) := by
+  have h1 : 2 * E * T / (Real.pi * P.hbar) = (2 * E / (Real.pi * P.hbar)) * T := by ring
+  rw [h1, P.ml_rate_in_Phi_vac E R (ne_of_gt hR)]
+  have hEBH_pos : 0 < P.E_BH R := by
+    unfold E_BH; positivity [P.c_pos, hR, P.G_pos]
+  have hu : P.compactness E R < C_geom := by
+    have hcomp : P.compactness E R = E / P.E_BH R := by
+      unfold compactness E_BH; field_simp [ne_of_gt P.c_pos, ne_of_gt hR, ne_of_gt P.G_pos]
+    rw [hcomp]
+    exact (div_lt_iff₀ hEBH_pos).mpr hnc
+  have hrate_pos : 0 < P.c ^ 2 * R / (Real.pi * P.Phi_vac) := by
+    positivity [P.c_pos, hR, Real.pi_pos, P.Phi_vac_pos]
+  have hlt : P.compactness E R * (P.c ^ 2 * R / (Real.pi * P.Phi_vac)) * T <
+      C_geom * (P.c ^ 2 * R / (Real.pi * P.Phi_vac)) * T :=
+    mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right hu hrate_pos) hT
+  have heq : C_geom * (P.c ^ 2 * R / (Real.pi * P.Phi_vac)) * T =
+      C_geom * (R * P.c * T / (Real.pi * P.lP ^ 2)) := by
+    rw [mul_assoc, ← mul_div_right_comm, P.hubble_ceiling_eq]
+  rw [← heq]
+  linarith [hlt]
+
+/-- Exact algebraic counterexample showing why Axiom A1 must use the circumscribing radius
+`R_max` rather than the areal radius `R_A = √(A / 4π)`:
+(1) for a prolate ellipsoidal shell (`0 < b < a`, mass `M = c² a / (4 G)`, `R_s = a / 2`,
+    asymptotic areal radius `R_A = (√π / 2) √(a b)`), `2π R_s = π a < 4 a` (untrapped by
+    the hoop criterion) while `R_s / R_A = √(a / b) / √π` (reaching `≥ 2` once `a / b ≥ 4π`);
+(2) for an extremal Kerr horizon (`A = 8π (GM/c²)²`), `R_s / R_A = √2`. -/
+theorem prolate_shell_areal_ratio_and_kerr_factor (P : PhysConsts) {a b M : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hM : 0 < M) :
+    let R_s_prolate : ℝ := a / 2
+    let R_A_prolate : ℝ := Real.sqrt Real.pi / 2 * Real.sqrt (a * b)
+    let R_A_kerr : ℝ := Real.sqrt (8 * Real.pi * (P.G * M / P.c ^ 2) ^ 2 / (4 * Real.pi))
+    (2 * Real.pi * R_s_prolate < 4 * a) ∧
+    (R_s_prolate / R_A_prolate = Real.sqrt (a / b) / Real.sqrt Real.pi) ∧
+    (4 * Real.pi * b ≤ a → 2 ≤ R_s_prolate / R_A_prolate) ∧
+    (P.R_s M / R_A_kerr = Real.sqrt 2) := by
+  intro R_s_prolate R_A_prolate R_A_kerr
+  have hsqrt_pi_pos : 0 < Real.sqrt Real.pi := Real.sqrt_pos.mpr Real.pi_pos
+  have hsqrt_b_pos : 0 < Real.sqrt b := Real.sqrt_pos.mpr hb
+  have hratio : R_s_prolate / R_A_prolate = Real.sqrt (a / b) / Real.sqrt Real.pi := by
+    dsimp [R_s_prolate, R_A_prolate]
+    have hab : Real.sqrt (a * b) = Real.sqrt a * Real.sqrt b := Real.sqrt_mul (le_of_lt ha) b
+    have hdiv : Real.sqrt (a / b) = Real.sqrt a / Real.sqrt b := Real.sqrt_div (le_of_lt ha) b
+    have ha_sq : a = Real.sqrt a * Real.sqrt a := (Real.mul_self_sqrt (le_of_lt ha)).symm
+    rw [hab, hdiv]
+    have hsqa_ne : Real.sqrt a ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr ha)
+    have hsqb_ne : Real.sqrt b ≠ 0 := ne_of_gt hsqrt_b_pos
+    have hsqp_ne : Real.sqrt Real.pi ≠ 0 := ne_of_gt hsqrt_pi_pos
+    calc
+      (a / 2) / (Real.sqrt Real.pi / 2 * (Real.sqrt a * Real.sqrt b))
+          = (Real.sqrt a * Real.sqrt a) / (Real.sqrt Real.pi * Real.sqrt a * Real.sqrt b) := by
+            rw [← ha_sq]; ring
+      _ = Real.sqrt a / (Real.sqrt Real.pi * Real.sqrt b) := by
+            field_simp [hsqa_ne, hsqb_ne, hsqp_ne]
+      _ = (Real.sqrt a / Real.sqrt b) / Real.sqrt Real.pi := by ring
+  refine ⟨?_, hratio, ?_, ?_⟩
+  · dsimp [R_s_prolate]
+    nlinarith [Real.pi_lt_d2, ha]
+  · intro hab
+    rw [hratio]
+    have h4pi : 4 * Real.pi ≤ a / b := (le_div_iff₀ hb).mpr hab
+    have hsq : 2 * Real.sqrt Real.pi ≤ Real.sqrt (a / b) := by
+      have h1 : Real.sqrt (4 * Real.pi) ≤ Real.sqrt (a / b) := Real.sqrt_le_sqrt h4pi
+      have h2 : Real.sqrt (4 * Real.pi) = 2 * Real.sqrt Real.pi := by
+        rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), show Real.sqrt 4 = 2 by norm_num]
+      linarith
+    exact (le_div_iff₀ hsqrt_pi_pos).mpr hsq
+  · dsimp [R_A_kerr, R_s]
+    have hgm_pos : 0 < P.G * M / P.c ^ 2 := by positivity [P.G_pos, hM, P.c_pos]
+    have hpi_ne : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
+    have hsimpl : 8 * Real.pi * (P.G * M / P.c ^ 2) ^ 2 / (4 * Real.pi) =
+        2 * (P.G * M / P.c ^ 2) ^ 2 := by field_simp [hpi_ne]; ring
+    rw [hsimpl, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_sq (le_of_lt hgm_pos)]
+    have hgm_ne : P.G * M / P.c ^ 2 ≠ 0 := ne_of_gt hgm_pos
+    have hsq2_ne : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+    calc
+      2 * P.G * M / P.c ^ 2 / (Real.sqrt 2 * (P.G * M / P.c ^ 2))
+          = 2 / Real.sqrt 2 := by
+            field_simp [hgm_ne, hsq2_ne, ne_of_gt P.c_pos, ne_of_gt P.G_pos, ne_of_gt hM]
+      _ = Real.sqrt 2 := by
+            rw [div_eq_iff hsq2_ne, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+
 /-- Double-logarithmic wavelength floor enforced by Margolus--Levitin on any exponential step
 cost `exp(h^{-α_T}) ≤ 1 + R c T / (π ℓ_P²)` (`T > 0`). -/
 theorem ml_double_log_wavelength_floor (P : PhysConsts) {R T h αT : ℝ}
@@ -739,6 +826,86 @@ theorem f390_year1_plate_macros_exceed_hubble_ml (P : PhysConsts) {R T : ℝ} {b
   have h1 : 1 + R * P.c * T / (Real.pi * P.lP ^ 2) ≤ 1 + (10 : ℝ) ^ (122 : ℝ) / 3 := by
     linarith [hfrac]
   exact lt_of_le_of_lt h1 (lt_of_lt_of_le hubble_ml_lt_rpow2_1024 hpow_mono)
+
+/-- Geometric-factor generalization of `f390_year1_plate_macros_exceed_hubble_ml`:
+even allowing any non-spherical hoop/geometry factor `C_geom ≤ 10¹⁰⁰`, a single active-year
+plate's `M_l ≥ 2¹⁰²⁴` counter flips still exceed `1 + C_geom * R c T / (π ℓ_P²)` across the
+Hubble spacetime (`R, c T ≤ 10⁶¹ ℓ_P`) by more than 86 orders of magnitude. -/
+theorem f390_year1_plate_macros_exceed_hubble_ml_geom (P : PhysConsts) {R T C_geom : ℝ} {bY l : ℕ}
+    (hR_hub : R ≤ (10 : ℝ) ^ (61 : ℝ) * P.lP)
+    (hT_nonneg : 0 ≤ T) (hT_hub : P.c * T ≤ (10 : ℝ) ^ (61 : ℝ) * P.lP)
+    (hC_nonneg : 0 ≤ C_geom) (hC_ub : C_geom ≤ (10 : ℝ) ^ (100 : ℝ))
+    (hbY : 100 ≤ bY) (hl : 1 ≤ l) :
+    let h_l : ℝ := (2 : ℝ) ^ (-((bY * l : ℕ) : ℝ))
+    1 + C_geom * (R * P.c * T / (Real.pi * P.lP ^ 2)) < (2 : ℝ) ^ (h_l ^ (-(1 / 10 : ℝ))) := by
+  intro h_l
+  have h100 : (100 : ℝ) ≤ ((bY * l : ℕ) : ℝ) := by
+    exact_mod_cast (by nlinarith : 100 ≤ bY * l)
+  have h1024_le : (1024 : ℝ) ≤ h_l ^ (-(1 / 10 : ℝ)) := by
+    dsimp [h_l]
+    rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+    have hexp : (10 : ℝ) ≤ -((bY * l : ℕ) : ℝ) * -(1 / 10 : ℝ) := by linarith
+    have h10 : (2 : ℝ) ^ (10 : ℝ) ≤ (2 : ℝ) ^ (-((bY * l : ℕ) : ℝ) * -(1 / 10 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hexp
+    have h210 : (2 : ℝ) ^ (10 : ℝ) = 1024 := by norm_num
+    linarith
+  have hpow_mono : (2 : ℝ) ^ (1024 : ℝ) ≤ (2 : ℝ) ^ (h_l ^ (-(1 / 10 : ℝ))) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) h1024_le
+  have hnum : R * (P.c * T) ≤ (10 : ℝ) ^ (122 : ℝ) * P.lP ^ 2 := by
+    have hmul := mul_le_mul hR_hub hT_hub (mul_nonneg (le_of_lt P.c_pos) hT_nonneg)
+      (mul_nonneg (le_of_lt (Real.rpow_pos_of_pos (by norm_num) _)) (le_of_lt P.lP_pos))
+    have h61_2 : (10 : ℝ) ^ (61 : ℝ) * (10 : ℝ) ^ (61 : ℝ) = (10 : ℝ) ^ (122 : ℝ) := by
+      rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 10)]
+      norm_num
+    have heq : (10 : ℝ) ^ (61 : ℝ) * P.lP * ((10 : ℝ) ^ (61 : ℝ) * P.lP) =
+        (10 : ℝ) ^ (122 : ℝ) * P.lP ^ 2 := by
+      calc (10 : ℝ) ^ (61 : ℝ) * P.lP * ((10 : ℝ) ^ (61 : ℝ) * P.lP)
+          = ((10 : ℝ) ^ (61 : ℝ) * (10 : ℝ) ^ (61 : ℝ)) * P.lP ^ 2 := by ring
+        _ = (10 : ℝ) ^ (122 : ℝ) * P.lP ^ 2 := by rw [h61_2]
+    linarith
+  have hden : 3 * P.lP ^ 2 < Real.pi * P.lP ^ 2 :=
+    mul_lt_mul_of_pos_right Real.pi_gt_three (pow_pos P.lP_pos 2)
+  have hfrac : R * P.c * T / (Real.pi * P.lP ^ 2) ≤ (10 : ℝ) ^ (122 : ℝ) / 3 := by
+    have h1 : R * P.c * T = R * (P.c * T) := by ring
+    rw [h1]
+    have hle1 : R * (P.c * T) / (Real.pi * P.lP ^ 2) ≤
+        ((10 : ℝ) ^ (122 : ℝ) * P.lP ^ 2) / (3 * P.lP ^ 2) := by
+      calc
+        R * (P.c * T) / (Real.pi * P.lP ^ 2)
+            ≤ ((10 : ℝ) ^ (122 : ℝ) * P.lP ^ 2) / (Real.pi * P.lP ^ 2) :=
+              div_le_div_of_nonneg_right hnum (by positivity [Real.pi_pos, P.lP_pos])
+        _ ≤ ((10 : ℝ) ^ (122 : ℝ) * P.lP ^ 2) / (3 * P.lP ^ 2) :=
+              div_le_div_of_nonneg_left
+                (mul_nonneg (le_of_lt (Real.rpow_pos_of_pos (by norm_num) _)) (sq_nonneg P.lP))
+                (by positivity [P.lP_pos]) (le_of_lt hden)
+    have hcancel : ((10 : ℝ) ^ (122 : ℝ) * P.lP ^ 2) / (3 * P.lP ^ 2) =
+        (10 : ℝ) ^ (122 : ℝ) / 3 := by
+      have hl2 : P.lP ^ 2 ≠ 0 := ne_of_gt (pow_pos P.lP_pos 2)
+      exact mul_div_mul_right ((10 : ℝ) ^ (122 : ℝ)) 3 hl2
+    linarith
+  have hprod : C_geom * (R * P.c * T / (Real.pi * P.lP ^ 2)) ≤ (10 : ℝ) ^ (222 : ℝ) / 3 := by
+    calc
+      C_geom * (R * P.c * T / (Real.pi * P.lP ^ 2))
+          ≤ (10 : ℝ) ^ (100 : ℝ) * ((10 : ℝ) ^ (122 : ℝ) / 3) := by
+            have h1 := mul_le_mul_of_nonneg_left hfrac hC_nonneg
+            have h2 := mul_le_mul_of_nonneg_right hC_ub
+              (by positivity : 0 ≤ (10 : ℝ) ^ (122 : ℝ) / 3)
+            exact le_trans h1 h2
+      _ = (10 : ℝ) ^ (222 : ℝ) / 3 := by
+            rw [mul_div_assoc', ← Real.rpow_add (by norm_num : (0 : ℝ) < 10)]
+            norm_num
+  have h225 : (10 : ℝ) ^ (225 : ℝ) < (2 : ℝ) ^ (750 : ℝ) := by
+    have h := rpow10_3k_lt_rpow2_10k (k := 75) (by norm_num)
+    rw [show (3 : ℝ) * 75 = 225 by norm_num, show (10 : ℝ) * 75 = 750 by norm_num] at h
+    exact h
+  have h750 : (2 : ℝ) ^ (750 : ℝ) ≤ (2 : ℝ) ^ (1024 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+  have h222_to_225 : (10 : ℝ) ^ (225 : ℝ) = (10 : ℝ) ^ (222 : ℝ) * 1000 := by
+    rw [show (225 : ℝ) = 222 + 3 by norm_num, Real.rpow_add (by norm_num)]
+    norm_num
+  have h1_le : (1 : ℝ) ≤ (10 : ℝ) ^ (222 : ℝ) := Real.one_le_rpow (by norm_num) (by norm_num)
+  have hbound : 1 + (10 : ℝ) ^ (222 : ℝ) / 3 < (10 : ℝ) ^ (225 : ℝ) := by linarith
+  exact lt_of_le_of_lt (by linarith [hprod]) (lt_of_lt_of_le (lt_trans hbound h225) (le_trans h750 hpow_mono))
 
 /-- Exact evaporation mass-loss integral `∫₀¹ (1 - s)^{1/3} ds = 3/4` via the Fundamental
 Theorem of Calculus, yielding the 2-polarization unit-greybody blackbody Hawking-lifetime
