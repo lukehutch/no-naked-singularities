@@ -704,7 +704,7 @@ mutant("sub-Compton R_0 = 0.5*lambda_Ce has no positive pure-vacuum window", mat
 # Derived from: eq:kugelblitz_floor, eq:stretched_bounds, def:uv_regular_collapse
 # Test: classify representative UV-regular collapses covering all 3 regimes and uniform bounds
 # Mutant: forbidden 4th corner (u_max >= 1 with M < M_min) is rejected by Compton criterion
-eq("chk:replacement_trichotomy", 569, "Conditional three-regime non-singular collapse classification")
+eq("chk:replacement_trichotomy", 569, "Conditional three-regime non-singular collapse classification & Part (iii) censorship checks")
 def classify(M_adm, u_max, L_min):
     assert L_min >= L_P
     if u_max >= 1.0:
@@ -717,5 +717,41 @@ boolcheck("Regime I classified", classify(1e30, 0.2, 1e-5) == "REGIME_I_DISPERSI
 boolcheck("Regime II classified", classify(1e30, 0.8, 1e-20) == "REGIME_II_PAIR_BURST")
 boolcheck("Regime III classified", classify(1e30, 1.0, L_P) == "REGIME_III_REGULAR_BH")
 mutant("4th corner (u>=1, M<M_min) forbidden", classify(0.5 * M_min, 1.0, L_P) == "FORBIDDEN_SUB_KUGELBLITZ")
+
+# Part (iii): Cauchy-horizon blueshift throttling (B(s) = exp(s), u(s) = 1 - 1/(1 + B(s)))
+# Mirrors Lean theorems cauchy_horizon_blueshift_throttling and replacement_census_part_iii_conditional_censorship
+E0_bh, R_bh, lam0_bh = 1.0e-19, 1.0e3, 5.0e-7
+E_BH_val = C_LIGHT**4 * R_bh / (2.0 * G_NEWT)
+s_far = 200.0
+B_far = math.exp(s_far)
+u_far = 1.0 - 1.0 / (1.0 + B_far)
+alpha_far = math.sqrt(1.0 - u_far)
+shell_rate_far = 2.0 * alpha_far * (1.0 - alpha_far)
+test_rate_far = u_far * alpha_far
+boolcheck("blueshift alpha(s) -> 0 as s -> +inf", alpha_far < 1e-40)
+boolcheck("blueshift Israel shell rate -> 0", shell_rate_far < 1e-40)
+boolcheck("blueshift test-clock rate -> 0", test_rate_far < 1e-40)
+boolcheck("blueshift E_loc(s) eventually > E_BH(R)", E0_bh * B_far > E_BH_val)
+boolcheck("blueshift lam0/B(s) eventually < l_P", lam0_bh / B_far < L_P)
+boolcheck("blueshift lam0/B(s) eventually < lambda_{C,e}", lam0_bh / B_far < LAMBDA_CE)
+# Minimal Bekenstein-Hawking horizon entropy and bounded-area exclusion of B < b < C
+A_min_kug = 8.0 * math.pi * L_P**2
+check("minimal kugelblitz S_BH / k_B == 2 pi", A_min_kug / (4.0 * L_P**2), 2.0 * math.pi, rel_tol=1e-14)
+boolcheck("unbounded area > 4 pi R_s(M)^2 excluded for M_ADM <= M",
+          not (4.0 * math.pi * (2.0 * G_NEWT * 1.0e30 / C_LIGHT**2)**2 < A_min_kug))
+# Emitter curvature bounded under positive proper-time floor rho_min > 0
+K0_em, nu_em, rho_min_em = 1.0, 2.5, 1.0e-20
+cap_em = K0_em * rho_min_em**(-nu_em)
+boolcheck("emitter curvature capped for all rho >= rho_min",
+          all(K0_em * (rho_min_em * m)**(-nu_em) <= cap_em for m in [1.0, 1.5, 10.0, 1e6]))
+# Negative-control mutants for Part (iii)
+mutant("constant blueshift B(s)=1 fails to reach sub-Planckian wavelength",
+       not (lam0_bh / 1.0 < L_P))
+mutant("sub-threshold energy E0 * exp(10) stays below E_BH(R)",
+       not (E0_bh * math.exp(10.0) > E_BH_val))
+mutant("sub-minimal area 4 pi l_P^2 violates S_BH/k_B >= 2 pi floor",
+       (4.0 * math.pi * L_P**2) / (4.0 * L_P**2) < 2.0 * math.pi)
+mutant("shrinking rho = 0.5*rho_min breaks emitter curvature cap",
+       K0_em * (0.5 * rho_min_em)**(-nu_em) > cap_em)
 
 summary()

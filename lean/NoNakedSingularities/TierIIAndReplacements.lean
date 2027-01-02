@@ -611,6 +611,112 @@ theorem finite_echo_amplification_window (P : PhysConsts) {R0 L : ℝ}
   have hgt := (dss_below_cutoff_iff hR0pos hL P.lambda_Ce_pos).mp hlt'
   linarith
 
+/-- Unconditional Cauchy-horizon blueshift and coordinate-rate throttling (Theorem 9(iii),
+analysis core): along any approach `s → +∞` to an inner Cauchy horizon where blueshift diverges
+(`B(s) → +∞`) and local compactness approaches unity (`u(s) → 1`), the coordinate lapse `√(1 - u)`,
+Israel thin-shell rate `2 √(1 - u) (1 - √(1 - u))`, and surface test-clock rate `u √(1 - u)` all
+tend to `0`, while blueshifted local energy eventually exceeds `E_BH(R)` and blueshifted physical
+wavelength eventually falls strictly below both `ℓ_P` and `ƛ_{C,e}`. -/
+theorem cauchy_horizon_blueshift_throttling (P : PhysConsts)
+    {B u : ℝ → ℝ} {E0 R lam0 : ℝ}
+    (hB_tend : Filter.Tendsto B Filter.atTop Filter.atTop)
+    (hu_tend : Filter.Tendsto u Filter.atTop (nhds 1))
+    (hE0 : 0 < E0) (hlam0 : 0 < lam0) :
+    let α : ℝ → ℝ := fun s => Real.sqrt (1 - u s)
+    Filter.Tendsto α Filter.atTop (nhds 0) ∧
+    Filter.Tendsto (fun s => 2 * α s * (1 - α s)) Filter.atTop (nhds 0) ∧
+    Filter.Tendsto (fun s => u s * α s) Filter.atTop (nhds 0) ∧
+    (∀ᶠ s in Filter.atTop, P.E_BH R < E0 * B s) ∧
+    (∀ᶠ s in Filter.atTop, lam0 / B s < P.lP) ∧
+    (∀ᶠ s in Filter.atTop, lam0 / B s < P.lambda_Ce) := by
+  intro α
+  have h1sub : Filter.Tendsto (fun s => 1 - u s) Filter.atTop (nhds 0) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hu_tend
+  have hα : Filter.Tendsto α Filter.atTop (nhds 0) := by
+    simpa [α, Function.comp_def, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp h1sub
+  have hshell : Filter.Tendsto (fun s => 2 * α s * (1 - α s)) Filter.atTop (nhds 0) := by
+    have h1 := (tendsto_const_nhds (x := (2 : ℝ))).mul hα
+    have h2 := (tendsto_const_nhds (x := (1 : ℝ))).sub hα
+    simpa using h1.mul h2
+  have htest : Filter.Tendsto (fun s => u s * α s) Filter.atTop (nhds 0) := by
+    simpa using hu_tend.mul hα
+  have hEBH : ∀ᶠ s in Filter.atTop, P.E_BH R < E0 * B s := by
+    have hB_gt : ∀ᶠ s in Filter.atTop, P.E_BH R / E0 < B s :=
+      hB_tend.eventually_gt_atTop (P.E_BH R / E0)
+    filter_upwards [hB_gt] with s hs
+    have hmul : P.E_BH R < B s * E0 := (div_lt_iff₀ hE0).mp hs
+    linarith
+  have hlP_ev : ∀ᶠ s in Filter.atTop, lam0 / B s < P.lP := by
+    have hB_gt : ∀ᶠ s in Filter.atTop, lam0 / P.lP < B s :=
+      hB_tend.eventually_gt_atTop (lam0 / P.lP)
+    filter_upwards [hB_gt] with s hs
+    have hB_pos : 0 < B s := lt_trans (div_pos hlam0 P.lP_pos) hs
+    have hmul : lam0 < B s * P.lP := (div_lt_iff₀ P.lP_pos).mp hs
+    exact (div_lt_iff₀ hB_pos).mpr (by linarith)
+  have hlamCe_ev : ∀ᶠ s in Filter.atTop, lam0 / B s < P.lambda_Ce := by
+    have hB_gt : ∀ᶠ s in Filter.atTop, lam0 / P.lambda_Ce < B s :=
+      hB_tend.eventually_gt_atTop (lam0 / P.lambda_Ce)
+    filter_upwards [hB_gt] with s hs
+    have hB_pos : 0 < B s := lt_trans (div_pos hlam0 P.lambda_Ce_pos) hs
+    have hmul : lam0 < B s * P.lambda_Ce := (div_lt_iff₀ P.lambda_Ce_pos).mp hs
+    exact (div_lt_iff₀ hB_pos).mpr (by linarith)
+  exact ⟨hα, hshell, htest, hEBH, hlP_ev, hlamCe_ev⟩
+
+/-- Formalization of Theorem 9(iii) (`thm:replacement_census`): conditional Weak and Strong
+Cosmic Censorship, keeping the two external PDE/UV-completion inputs explicit as typed hypotheses
+(never global axioms):
+- `h_wcc_from_bounded_curv`: bounded Kretschmann curvature without a singular tip yields complete `ℐ⁺`;
+- `h_smooth_needs_continuum`: a smooth classical branching Cauchy horizon requires continuum validity
+  `ℓ_P ≤ λ₀ / B(s)` along the entire approach `s → +∞`.
+
+Combines `uv_regular_collapse_classification`, `cauchy_horizon_blueshift_throttling`, and
+`emitter_curvature_bounded` to prove:
+(1) `ScriPlusComplete` (conditional Weak Cosmic Censorship);
+(2) `¬ SmoothBranchingCauchyHorizon` (conditional Strong Cosmic Censorship);
+(3) finite Kretschmann ceiling `L_curv_min⁻⁴ ≤ ℓ_P⁻⁴`;
+(4) finite strictly positive horizon area `8πℓ_P² ≤ A_hor ≤ 4π R_s(M_ADM)²` and entropy `2π ≤ S_BH / k_B`;
+(5) exclusion of unbounded-area `B < b < C` horizons above any ADM mass bound; and
+(6) exclusion of unbounded Paper V emitter blowup under any positive proper-time floor. -/
+theorem replacement_census_part_iii_conditional_censorship (P : PhysConsts)
+    (C : UVRegularCollapse P)
+    {B u : ℝ → ℝ} {E0 R lam0 : ℝ}
+    (hB_tend : Filter.Tendsto B Filter.atTop Filter.atTop)
+    (hu_tend : Filter.Tendsto u Filter.atTop (nhds 1))
+    (hE0 : 0 < E0) (hlam0 : 0 < lam0)
+    (ScriPlusComplete SmoothBranchingCauchyHorizon : Prop)
+    (h_wcc_from_bounded_curv : C.L_curv_min ^ (-4 : ℤ) ≤ P.lP ^ (-4 : ℤ) → ScriPlusComplete)
+    (h_smooth_needs_continuum : SmoothBranchingCauchyHorizon → ∀ s : ℝ, P.lP ≤ lam0 / B s) :
+    ScriPlusComplete ∧
+    ¬ SmoothBranchingCauchyHorizon ∧
+    (C.L_curv_min ^ (-4 : ℤ) ≤ P.lP ^ (-4 : ℤ)) ∧
+    (1 ≤ C.u_max →
+      8 * Real.pi * P.lP ^ 2 ≤ C.A_hor ∧
+      2 * Real.pi ≤ C.A_hor / (4 * P.lP ^ 2) ∧
+      C.A_hor ≤ 4 * Real.pi * (P.R_s C.M_ADM) ^ 2) ∧
+    (∀ M : ℝ, 0 < M → C.M_ADM ≤ M → ¬ (4 * Real.pi * (P.R_s M) ^ 2 < C.A_hor)) ∧
+    (∀ K0 ν ρ_min : ℝ, 0 < K0 → 0 < ν → 0 < ρ_min →
+      ¬ (∀ M : ℝ, ∃ ρ ≥ ρ_min, M < K0 * ρ ^ (-ν))) := by
+  have hcurv : C.L_curv_min ^ (-4 : ℤ) ≤ P.lP ^ (-4 : ℤ) :=
+    (three_regime_collapse_trichotomy P C).2.1
+  have hblue := cauchy_horizon_blueshift_throttling P (R := R) hB_tend hu_tend hE0 hlam0
+  refine ⟨h_wcc_from_bounded_curv hcurv, ?_, hcurv, ?_, ?_, ?_⟩
+  · intro hsmooth
+    have hcont : ∀ s : ℝ, P.lP ≤ lam0 / B s := h_smooth_needs_continuum hsmooth
+    obtain ⟨s, hs⟩ := hblue.2.2.2.2.1.exists
+    linarith [hcont s, hs]
+  · intro hu
+    obtain ⟨hlo, hhi⟩ := C.area_trapped hu
+    have hS : 2 * Real.pi ≤ C.A_hor / (4 * P.lP ^ 2) := by
+      have hden : 0 < 4 * P.lP ^ 2 := by positivity [P.lP_pos]
+      refine (le_div_iff₀ hden).mpr ?_
+      linarith
+    exact ⟨hlo, hS, hhi⟩
+  · intro M hM hMle hgt
+    have hub := (uv_regular_collapse_classification P).2.2.1 M hM C hMle
+    linarith
+  · intro K0 ν ρ_min hK0 hν hρ
+    exact (emitter_curvature_bounded hK0 hν hρ).2
+
 end UnconditionalRefutationAndClassification
 
 end NoNakedSingularities
